@@ -21,6 +21,11 @@ on:
         required: false
         type: string
         default: ''
+      packages:
+        description: Build and check the Linux packages from the AppImage. The release builds them from its own AppImage.
+        required: false
+        type: boolean
+        default: true
 
 # A called workflow takes the caller's github.workflow, so the prefix keeps this group apart from
 # the macOS workflow's when the release workflow calls both.
@@ -157,3 +162,16 @@ jobs:
         with:
           appimage: dist/${{ needs.appimage.outputs.appimage-name }}
           artifact-name: tagscloud-smoke-test
+
+
+  linux-packages:
+    name: Linux packages
+    needs: appimage
+    # Pushes have no inputs, and in expressions null equals false, so this compares text.
+    if: ${{ format('{0}', inputs.packages) != 'false' }}
+    uses: ./.github/workflows/tagscloud-linux-packages.yml
+    with:
+      ref: ${{ inputs.ref }}
+      appimage-artifact: tagscloud-appimage
+    permissions:
+      contents: read

@@ -83,6 +83,8 @@ jobs:
     name: CI on Linux
     needs: prepare
     uses: ./.github/workflows/tagscloud.yml
+    with:
+      packages: false
     permissions:
       contents: read
 
@@ -119,6 +121,17 @@ jobs:
           name: release-appimage
           path: dist/Tagscloud-${{ needs.prepare.outputs.version }}-x86_64.AppImage
           compression-level: 0 # squashfs is already compressed
+
+  linux-packages:
+    name: Linux packages
+    needs: [prepare, appimage]
+    uses: ./.github/workflows/tagscloud-linux-packages.yml
+    with:
+      appimage-artifact: release-appimage
+      version: ${{ needs.prepare.outputs.version }}
+      artifact-prefix: release-
+    permissions:
+      contents: read
 
   appimage-smoke-test:
     name: AppImage smoke test
@@ -319,7 +332,7 @@ jobs:
 
   release:
     name: Create the release
-    needs: [prepare, ci-linux, ci-macos, appimage, appimage-smoke-test, macos, update-feed]
+    needs: [prepare, ci-linux, ci-macos, appimage, appimage-smoke-test, linux-packages, macos, update-feed]
     if: ${{ !inputs.dry-run }}
     runs-on: ubuntu-latest
     permissions:
@@ -340,6 +353,10 @@ jobs:
         with:
           name: release-dmg
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-client-packages
+          path: dist
       - name: Write checksums and release notes
         run: |
           set -euo pipefail
@@ -353,9 +370,10 @@ jobs:
             echo "## Downloads"
             echo
             echo "- **Linux:** \`Tagscloud-$VERSION-x86_64.AppImage\`. Make it executable, then start it."
+            echo "- **Linux packages:** \`tagscloud_${VERSION//-/+}_amd64.deb\` for Debian and Ubuntu, \`tagscloud-${VERSION//-/+}-1.x86_64.rpm\` for Fedora, openSUSE and Enterprise Linux 9 and newer. They hold the same client as the AppImage and add it to the system's menu."
             echo "- **macOS on Apple silicon:** \`Tagscloud-$VERSION.dmg\`. Drag Tagscloud to Applications. The app is not notarized: on its first start, open it with right-click → Open, or allow it under System Settings → Privacy & Security."
             echo
-            echo "\`SHA256SUMS.txt\` holds the checksums of both files."
+            echo "\`SHA256SUMS.txt\` holds the checksums of all files."
             echo
             echo "## Changes from the Nextcloud desktop client $UPSTREAM"
             echo
