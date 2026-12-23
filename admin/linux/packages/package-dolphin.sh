@@ -29,14 +29,8 @@ running."
 # A hyphen separates the Debian revision, so the release version uses a plus sign instead.
 package_version=${version//-/+}
 
-. /etc/os-release
-case "$ID" in
-    fedora) release=fc$VERSION_ID ;;
-    almalinux | rhel | rocky | centos) release=el${VERSION_ID%%.*} ;;
-    opensuse-leap) release=lp${VERSION_ID//./} ;;
-    opensuse-tumbleweed) release=tw ;;
-    *) release=$ID$VERSION_ID ;;
-esac
+# shellcheck source=distribution-release.sh
+. "$repository/admin/linux/packages/distribution-release.sh"
 echo "Building for $PRETTY_NAME with KDE Frameworks $frameworks"
 
 if command -v apt-get > /dev/null; then
