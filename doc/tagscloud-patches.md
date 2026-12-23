@@ -54,6 +54,7 @@ upstream has it, it drops out of the series at the next rebase.
 | `feat: ship tagscloudcmd in the Linux AppImage` | `tagscloudcmd` in the AppImage, started with `<AppImage> cmd`. |
 | `feat: package the client for Debian, Ubuntu, Fedora and openSUSE` | `.deb` and `.rpm` packages made from the AppImage, checked on each supported release. |
 | `feat: package the Dolphin integration for each distribution release` | The Dolphin plugin from `shell_integration/dolphin`, built, packaged and checked on each release it is for. |
+| `feat: offer the Linux packages from apt and rpm repositories` | Signed apt and rpm repositories with the latest release on GitHub Pages, checked on each supported release. |
 | `docs: describe Tagscloud in the README` | The README and this document. |
 
 ## Keeping the series clean

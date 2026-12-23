@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-# Releases Tagscloud from the stable branch: builds the Linux AppImage and the macOS disk image
-# with the given version, checks both, writes the update feeds, then creates the tag and the
-# GitHub release and publishes the feeds on GitHub Pages. It also runs the Linux and macOS CI on
-# the commit itself, so it can start right after a merge; the release is only created when CI passes.
+# Releases Tagscloud from the stable branch: builds the Linux AppImage, the Linux packages and the
+# macOS disk image with the given version, checks them, writes the update feeds and the apt and rpm
+# repositories, then creates the tag and the GitHub release and publishes the feeds and the
+# repositories on GitHub Pages. It also runs the Linux and macOS CI on the commit itself, so it can
+# start right after a merge; the release is only created when CI passes.
 #
 # A release X.Y.Z-tagscloud.N is built with build number N: the updater compares versions as
 # X.Y.Z.BUILD, so it finds a newer release of the same upstream version.
@@ -290,8 +291,8 @@ jobs:
           compression-level: 0 # the disk image is already compressed
 
   update-feed:
-    name: Update feeds
-    needs: [prepare, macos]
+    name: Update feeds and package repositories
+    needs: [prepare, macos, linux-packages]
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
@@ -326,13 +327,66 @@ jobs:
             --output site
           rm "$RUNNER_TEMP/sparkle.pem"
           cat site/linux.xml site/appcast.xml
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-client-packages
+          path: packages
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-dolphin-package-*
+          merge-multiple: true
+          path: packages
+      - name: Write the package repositories
+        env:
+          PACKAGE_SIGNING_KEY: ${{ secrets.PACKAGE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$PACKAGE_SIGNING_KEY" ] || { echo "::error::The repository secret PACKAGE_SIGNING_KEY is not set, so the package repositories cannot be signed."; exit 1; }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends apt-utils createrepo-c rpm > /dev/null
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          install -d -m 0700 "$GNUPGHOME"
+          printf '%s\n' "$PACKAGE_SIGNING_KEY" | gpg --batch --quiet --import
+          admin/linux/packages/write-repositories.sh packages site "https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}"
+          rm -r "$GNUPGHOME"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
 
+  repository-check:
+    name: Package repository on ${{ matrix.image }}
+    needs: [prepare, update-feed]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The client needs glibc 2.34, which Enterprise Linux 8 does not have.
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:26.04', 'debian:12', 'debian:13', 'fedora:44', 'fedora:45',
+                'opensuse/leap:16.0', 'opensuse/tumbleweed', 'almalinux:9', 'almalinux:10']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: pages
+      - name: Install from the repository
+        env:
+          IMAGE: ${{ matrix.image }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir site
+          tar -xf pages/artifact.tar -C site
+          # Serves the site as GitHub Pages would, with the repository files under the site's address.
+          python3 -m http.server --bind 127.0.0.1 --directory site 8000 > /dev/null 2>&1 &
+          sed -i "s|https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}|http://127.0.0.1:8000|" site/apt/*.sources site/rpm/*/tagscloud.repo
+          docker run --rm --network host -v "$PWD:/src" "$IMAGE" bash /src/admin/linux/packages/check-repository.sh http://127.0.0.1:8000 "$VERSION"
+
   release:
     name: Create the release
-    needs: [prepare, ci-linux, ci-macos, appimage, appimage-smoke-test, linux-packages, macos, update-feed]
+    needs: [prepare, ci-linux, ci-macos, appimage, appimage-smoke-test, linux-packages, macos, update-feed, repository-check]
     if: ${{ !inputs.dry-run }}
     runs-on: ubuntu-latest
     permissions:

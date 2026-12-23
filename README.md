@@ -30,6 +30,37 @@ There is no Windows version: Windows has no local tags that the client could syn
 
 `SHA256SUMS.txt` in each release holds the checksums of the files.
 
+### Package repositories
+
+On Linux, you can install the client and the Dolphin integration from a package repository instead, so that the system's updates also update Tagscloud. There is one repository for each distribution release named above, except Enterprise Linux 8. Its index is signed with the key at <https://michael-markl.github.io/tagscloud-desktop/tagscloud.asc>.
+
+On Debian and Ubuntu:
+
+```bash
+. /etc/os-release
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/tagscloud.asc https://michael-markl.github.io/tagscloud-desktop/tagscloud.asc
+sudo curl -fsSL -o /etc/apt/sources.list.d/tagscloud.sources "https://michael-markl.github.io/tagscloud-desktop/apt/$ID$VERSION_ID.sources"
+sudo apt update
+sudo apt install tagscloud dolphin-tagscloud
+```
+
+On Fedora, the repository is `fc` followed by the release, for example `fc45`; on Enterprise Linux 9 and newer, `el` followed by the major release, for example `el10`. There, Dolphin comes from EPEL, so first install `epel-release` and enable the CRB repository with `sudo dnf config-manager --set-enabled crb`:
+
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/tagscloud.repo https://michael-markl.github.io/tagscloud-desktop/rpm/fc45/tagscloud.repo
+sudo dnf install tagscloud tagscloud-dolphin
+```
+
+On openSUSE, the repository is `lp160` for Leap 16.0 and `tw` for Tumbleweed:
+
+```bash
+sudo zypper addrepo https://michael-markl.github.io/tagscloud-desktop/rpm/tw/tagscloud.repo
+sudo zypper install tagscloud tagscloud-dolphin
+```
+
+The repositories hold only the latest release.
+
 ### Next to the Nextcloud desktop client
 
 Tagscloud has its own name, configuration and identifiers, so it can be installed next to the official client. On its first start, it takes over the accounts and sync folders of an installed Nextcloud desktop client and tells you so. Then quit the Nextcloud desktop client and turn off its start at login, or uninstall it: two clients that sync the same folders get in each other's way.
