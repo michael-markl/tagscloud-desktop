@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-# Builds and checks the Linux packages: the client as a .deb and an .rpm made from the AppImage.
-# Every package is installed and checked on the distributions it is for. Each job runs the distribution's image with docker, so the image
+# Builds and checks the Linux packages: the client as a .deb and an .rpm made from the AppImage,
+# and the Dolphin plugin for each distribution release. Every package is installed and checked on
+# the distribution it is for. Each job runs the distribution's image with docker, so the image
 # needs nothing of GitHub's own tooling.
 name: Tagscloud Linux packages
 
@@ -107,3 +108,39 @@ jobs:
           EXPECTED_VERSION: ${{ inputs.version }}
         run: docker run --rm -v "$PWD:/src" "$IMAGE" bash /src/admin/linux/packages/check-client-package.sh /src/packages "$EXPECTED_VERSION"
 
+  dolphin:
+    name: Dolphin plugin for ${{ matrix.image }}
+    needs: version
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'ubuntu:22.04', name: ubuntu-22.04, frameworks: 5 }
+          - { image: 'ubuntu:24.04', name: ubuntu-24.04, frameworks: 5 }
+          - { image: 'ubuntu:26.04', name: ubuntu-26.04, frameworks: 6 }
+          - { image: 'ubuntu:26.10', name: ubuntu-26.10, frameworks: 6 }
+          - { image: 'debian:12', name: debian-12, frameworks: 5 }
+          - { image: 'debian:13', name: debian-13, frameworks: 6 }
+          - { image: 'fedora:44', name: fedora-44, frameworks: 6 }
+          - { image: 'fedora:45', name: fedora-45, frameworks: 6 }
+          - { image: 'opensuse/leap:16.0', name: opensuse-leap-16.0, frameworks: 6 }
+          - { image: 'opensuse/tumbleweed', name: opensuse-tumbleweed, frameworks: 6 }
+          - { image: 'almalinux:8', name: el8, frameworks: 5 }
+          - { image: 'almalinux:9', name: el9, frameworks: 5 }
+          - { image: 'almalinux:10', name: el10, frameworks: 6 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 1
+      - name: Build, package, install and check
+        env:
+          IMAGE: ${{ matrix.image }}
+          FRAMEWORKS: ${{ matrix.frameworks }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: docker run --rm -v "$PWD:/src" "$IMAGE" bash /src/admin/linux/packages/package-dolphin.sh "$FRAMEWORKS" "$VERSION" /src/packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact-prefix }}dolphin-package-${{ matrix.name }}
+          path: packages
