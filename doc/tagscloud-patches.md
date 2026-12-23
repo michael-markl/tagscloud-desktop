@@ -52,6 +52,7 @@ upstream has it, it drops out of the series at the next rebase.
 | `ci: check for new upstream releases every 15 minutes` | The "Tagscloud upstream check" workflow, which also starts a Claude task to finish the rebase. |
 | `feat: check for updates from the Tagscloud release feed` | The updater, its feeds on GitHub Pages and their signing. |
 | `feat: ship tagscloudcmd in the Linux AppImage` | `tagscloudcmd` in the AppImage, started with `<AppImage> cmd`. |
+| `feat: package the client for Debian, Ubuntu, Fedora and openSUSE` | `.deb` and `.rpm` packages made from the AppImage, checked on each supported release. |
 | `docs: describe Tagscloud in the README` | The README and this document. |
 
 ## Keeping the series clean
