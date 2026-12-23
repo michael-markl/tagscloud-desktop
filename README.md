@@ -23,6 +23,7 @@ Get the latest version from the [releases page](https://github.com/michael-markl
 
 - **Linux:** `Tagscloud-<version>-x86_64.AppImage`. Make it executable, then start it. It also holds the command-line client `tagscloudcmd`: run `./Tagscloud-<version>-x86_64.AppImage cmd --help`.
 - **Linux packages:** `tagscloud_<version>_amd64.deb` for Debian and Ubuntu, `tagscloud-<version>-1.x86_64.rpm` for Fedora, openSUSE and Enterprise Linux 9 and newer. They hold the same client as the AppImage, in `/opt/tagscloud`, and add `tagscloud`, `tagscloudcmd` and a menu entry to the system.
+- **Dolphin integration:** `dolphin-tagscloud_<version>~<release>_amd64.deb` or `tagscloud-dolphin-<version>-1.<release>.x86_64.rpm`, built for each distribution release, for example `~ubuntu26.04`, `.fc45` or `.el10`. Install the one for your release and restart Dolphin: Dolphin then shows the sync state of your files and Tagscloud's context menu. It works with the AppImage as with the packages, and next to Nextcloud's own Dolphin integration.
 - **macOS on Apple silicon:** `Tagscloud-<version>.dmg`. Drag Tagscloud to Applications. The app is not notarized: on its first start, open it with right-click → Open, or allow it under System Settings → Privacy & Security.
 
 There is no Windows version: Windows has no local tags that the client could synchronize.

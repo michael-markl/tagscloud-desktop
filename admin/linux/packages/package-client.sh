@@ -102,6 +102,7 @@ mkdir -p "$deb_root/DEBIAN"
     echo "Section: net"
     echo "Priority: optional"
     echo "Depends: $debian_depends"
+    echo "Suggests: dolphin-$executable"
     echo "Homepage: $homepage"
     echo "Installed-Size: $(du -sk --exclude=DEBIAN "$deb_root" | cut -f1)"
     echo "Description: $summary"
@@ -121,6 +122,7 @@ install -D -m 0644 "$(dirname "$0")/../../../COPYING" "$rpm_root/usr/share/licen
     echo "License: GPL-2.0-or-later"
     echo "URL: $homepage"
     echo "BuildArch: x86_64"
+    echo "Suggests: $executable-dolphin"
     for requirement in "${rpm_requires[@]}"; do
         echo "Requires: $requirement"
     done

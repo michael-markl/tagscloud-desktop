@@ -53,6 +53,7 @@ upstream has it, it drops out of the series at the next rebase.
 | `feat: check for updates from the Tagscloud release feed` | The updater, its feeds on GitHub Pages and their signing. |
 | `feat: ship tagscloudcmd in the Linux AppImage` | `tagscloudcmd` in the AppImage, started with `<AppImage> cmd`. |
 | `feat: package the client for Debian, Ubuntu, Fedora and openSUSE` | `.deb` and `.rpm` packages made from the AppImage, checked on each supported release. |
+| `feat: package the Dolphin integration for each distribution release` | The Dolphin plugin from `shell_integration/dolphin`, built, packaged and checked on each release it is for. |
 | `docs: describe Tagscloud in the README` | The README and this document. |
 
 ## Keeping the series clean

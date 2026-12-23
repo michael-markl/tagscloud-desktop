@@ -357,6 +357,11 @@ jobs:
         with:
           name: release-client-packages
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-dolphin-package-*
+          merge-multiple: true
+          path: dist
       - name: Write checksums and release notes
         run: |
           set -euo pipefail
@@ -371,6 +376,7 @@ jobs:
             echo
             echo "- **Linux:** \`Tagscloud-$VERSION-x86_64.AppImage\`. Make it executable, then start it."
             echo "- **Linux packages:** \`tagscloud_${VERSION//-/+}_amd64.deb\` for Debian and Ubuntu, \`tagscloud-${VERSION//-/+}-1.x86_64.rpm\` for Fedora, openSUSE and Enterprise Linux 9 and newer. They hold the same client as the AppImage and add it to the system's menu."
+            echo "- **Dolphin integration:** \`dolphin-tagscloud_…~<release>_amd64.deb\` and \`tagscloud-dolphin-…-1.<release>.x86_64.rpm\`, one for each distribution release, for example \`~ubuntu26.04\`, \`.fc45\` or \`.el10\`. Dolphin then shows the sync state of your files and Tagscloud's context menu; restart Dolphin after installing it."
             echo "- **macOS on Apple silicon:** \`Tagscloud-$VERSION.dmg\`. Drag Tagscloud to Applications. The app is not notarized: on its first start, open it with right-click → Open, or allow it under System Settings → Privacy & Security."
             echo
             echo "\`SHA256SUMS.txt\` holds the checksums of all files."
